@@ -10,6 +10,30 @@
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:45px;padding:80px 0}.hero{min-height:auto}.showcase{max-width:650px;width:100%;margin:auto}.tag-a{right:-8px}.tag-b{left:-8px}.feature-grid{grid-template-columns:1fr 1fr}.feature.large{grid-column:span 2;grid-row:auto;min-height:490px}.work-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.section-intro{max-width:620px}.nav-links{gap:14px}}
 @media(max-width:600px){.wrap{width:calc(100% - 30px)}.nav{height:64px}.nav-links{display:none;position:absolute;top:63px;left:0;right:0;padding:20px 22px;background:#101319;flex-direction:column;border-bottom:1px solid var(--line)}.nav-links.open{display:flex}.menu{display:inline-flex}.nav-right .theme-toggle{display:none}.wordmark{font-size:12px}.nav-right .pill{padding:8px 10px;font-size:10px}.hero-grid{padding:67px 0 75px}h1{font-size:clamp(53px,16vw,80px)}.hero-copy{font-size:15px}.dash{padding:16px;transform:none}.dash-total{font-size:29px}.float-tag{font-size:9px;padding:9px}.tag-a{right:-4px;top:12%}.tag-b{left:-4px;bottom:10%}.section{padding:80px 0}.section h2{font-size:42px}.feature-grid{grid-template-columns:1fr}.feature.large{grid-column:auto;min-height:450px}.feature{min-height:290px;padding:22px}.work-head{align-items:flex-start;padding:15px;flex-direction:column}.work-body{padding:12px}.work-title{align-items:flex-start;flex-direction:column}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.kpi strong{font-size:23px}.chart{height:210px}.panel{padding:12px}.work-actions{width:100%}.work-actions .btn{flex:1}.table-controls .select{flex:1}.closing{padding:75px 0}.footer-inner{flex-direction:column}.hero-foot{flex-wrap:wrap}.section-head{margin-bottom:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* NEXUS-Intelligence: Portfolio polish layer: restrained motion, clearer focus, and resilient layouts. */
+:root{scroll-behavior:smooth}
+::selection{background:var(--accent, var(--blue, #77b7ff));color:#07101b}
+:focus-visible{outline:2px solid var(--accent, var(--blue, #77b7ff));outline-offset:3px}
+button,a,[role="button"],input,select,textarea{ -webkit-tap-highlight-color:transparent }
+button,a,[role="button"]{transition:transform .22s cubic-bezier(.2,.75,.25,1),border-color .22s,background-color .22s,box-shadow .22s}
+button:hover:not(:disabled),[role="button"]:hover{transform:translateY(-1px)}
+button:active:not(:disabled),[role="button"]:active{transform:translateY(0) scale(.985)}
+@keyframes portfolio-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes portfolio-shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.portfolio-progress{position:fixed;inset:0 auto auto 0;height:2px;width:100%;transform:scaleX(var(--page-progress,0));transform-origin:left;background:linear-gradient(90deg,var(--accent,#69a7ff),var(--accent2,#b7a0ff));z-index:9999;pointer-events:none;opacity:.9}
+.portfolio-reveal{animation:portfolio-rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--reveal-delay,0ms)}
+@media(hover:hover){
+.card:hover,.panel:hover,.metric:hover,.stat:hover,.step:hover,.mini:hover{border-color:color-mix(in srgb,var(--accent,var(--blue,#69a7ff)) 34%,var(--line,#2a3951));}
+}
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto!important}
+*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+@media(max-width:640px){
+button,.btn,.pill{min-height:40px}
+}
+
 </style>
 </head>
 <body>
@@ -91,4 +115,44 @@ function drawHero(){canvas('heroChart',(ctx,w,h)=>{const vals=[28,32,27,41,36,48
 sampleLoad();drawHero();window.addEventListener('resize',()=>{renderChart(filtered);drawHero()});
 })();
 </script>
+
+<script>
+(() => {
+  if (window.__portfolioMotionLayer) return;
+  window.__portfolioMotionLayer = true;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress = document.createElement('div');
+  progress.className = 'portfolio-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(progress);
+  let scheduled = false;
+  const updateProgress = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    document.documentElement.style.setProperty('--page-progress', max > 0 ? String(window.scrollY / max) : '0');
+    scheduled = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!scheduled) { scheduled = true; window.requestAnimationFrame(updateProgress); }
+  }, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+
+  const candidates = document.querySelectorAll('section, .card, .panel, .metric, .stat, .step, .mini, .hero');
+  candidates.forEach((el, i) => {
+    if (el.dataset.motionReady) return;
+    el.dataset.motionReady = 'true';
+    el.classList.add('portfolio-reveal');
+    if (!reduceMotion) el.style.setProperty('--reveal-delay', Math.min(i % 5, 4) * 55 + 'ms');
+  });
+
+  // Cmd/Ctrl+K focuses the first useful search field when the app provides one.
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      const search = document.querySelector('input[type="search"], input[placeholder*="search" i], input[aria-label*="search" i]');
+      if (search) { event.preventDefault(); search.focus(); search.select?.(); }
+    }
+  });
+})();
+</script>
+
 </body></html>
