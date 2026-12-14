@@ -10,6 +10,19 @@
 
 NEXUS Intelligence is a premium, browser-based financial data exploration project. It combines cinematic, scroll-driven product storytelling with a working analytics workspace for exploring revenue, cost, estimated profit, units, and category-level performance.
 
+## Launch experience
+
+The launch-upgrade branch adds a richer scroll-led experience while preserving the existing static HTML/CSS/JavaScript architecture and the `#workspace` analytics workflow.
+
+- **Cinematic story sequence:** Four capability chapters with an accompanying visual state that responds as each chapter enters view.
+- **Kinetic manifesto:** Scroll-linked emphasis for the project's core principles, with a simpler observer-based fallback.
+- **Smooth anchor navigation:** Lenis enhancement on larger, non-reduced-motion viewports; native browser scrolling remains the fallback if the CDN is unavailable.
+- **Scroll choreography:** GSAP and ScrollTrigger are loaded progressively for chapter activation, manifesto motion, and refresh after page resources settle.
+- **Tactile details:** Cursor spotlight borders, restrained hero tilt, subtle pointer glow, refined controls, and a scroll-progress indicator.
+- **Responsive and reduced-motion guardrails:** Mobile uses native scrolling, and reduced-motion preferences disable the heavier motion layer.
+
+The external animation libraries are progressive enhancements. The core CSV analysis and workspace do not depend on them.
+
 ## Highlights
 
 - **Cinematic experience:** Animated hero visualization, scroll reveals, ambient motion, responsive layouts, and a premium dark-first design.
